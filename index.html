@@ -50,7 +50,7 @@ a.screen{color:var(--accent)}
 {
  "name": "Gaige Hill",
  "role": "Associate OT Specialist",
- "intro": "[Placeholder] Who you are, in a few sentences.",
+ "intro": "I am a passionate for improving processes and building secure and reliable systems. I enjoy solving technical challenges and continously expanding my knowledge.",
  "photo": "",
  "about": "[Placeholder] Your background, what you enjoy and what you're working toward.",
  "projects": [
@@ -81,7 +81,21 @@ a.screen{color:var(--accent)}
    "link": ""
   }
  ],
- "contact": "[Placeholder] Email address\n[Placeholder] GitHub, LinkedIn or other profile"
+ "contact": "[Placeholder] Email address\n[Placeholder] GitHub, LinkedIn or other profile",
+ "certifications": [
+  {
+   "title": "Certification one",
+   "meta": "Issuer and year",
+   "text": "[Placeholder] What it covers.",
+   "link": ""
+  },
+  {
+   "title": "Certification two",
+   "meta": "Issuer and year",
+   "text": "[Placeholder] What it covers.",
+   "link": ""
+  }
+ ]
 }
 </script>
 <script id="js">
@@ -99,21 +113,21 @@ function field(tag,cls,obj,key,hint){
 function section(id,title,alt){var s=el('section',alt?'alt':'');s.id=id;var w=el('div','in');w.appendChild(el('h2',null,title));s.appendChild(w);$('app').appendChild(s);return w}
 function link(cls,text,href){var l=el('a',cls,text);l.href=href;if(href[0]!=='#'){l.target='_blank';l.rel='noopener'}return l}
 function items(box,key){
-  var grid=el('div','grid'),video=key==='learning';box.appendChild(grid);
+  var grid=el('div','grid'),video=key==='learning',cert=key==='certifications';box.appendChild(grid);
   data[key].forEach(function(item,i){
     var a=el('article'),ok=/^https:\/\//.test(item.link);
     if(video)a.appendChild(ok&&!editing?link('screen','\u25B6 Watch video',item.link):el('div','screen','Video coming soon'));
-    a.appendChild(field('div','meta',item,'meta',video?'Course or subject':'Tools used'));
+    a.appendChild(field('div','meta',item,'meta',video?'Course or subject':cert?'Issuer and year':'Tools used'));
     a.appendChild(field('h3',null,item,'title','Title'));
     a.appendChild(field('p',null,item,'text','Description'));
-    if(editing){a.appendChild(field('div','meta',item,'link',(video?'Video':'Project')+' link starting with https://'));
+    if(editing){a.appendChild(field('div','meta',item,'link',(video?'Video':cert?'Certificate':'Project')+' link starting with https://'));
       var r=el('button',null,'Remove');r.onclick=function(){data[key].splice(i,1);render()};a.appendChild(r)}
-    else if(ok&&!video)a.appendChild(link(null,'View project',item.link));
+    else if(ok&&!video)a.appendChild(link(null,cert?'View certificate':'View project',item.link));
     grid.appendChild(a)});
-  if(editing){var add=el('button',null,video?'Add video':'Add project');add.style.marginTop='24px';add.onclick=function(){data[key].push({title:'',meta:'',text:'',link:''});render()};box.appendChild(add)}}
+  if(editing){var add=el('button',null,video?'Add video':cert?'Add certification':'Add project');add.style.marginTop='24px';add.onclick=function(){data[key].push({title:'',meta:'',text:'',link:''});render()};box.appendChild(add)}}
 function render(){
   var app=$('app');app.textContent='';app.classList.toggle('editing',editing);
-  var nav=el('nav'),n=el('div','in');nav.appendChild(n);[['about','About me'],['projects','Projects'],['learning',"What I'm learning"],['contact','Contact']].forEach(function(x){n.appendChild(link(null,x[1],'#'+x[0]))});app.appendChild(nav);
+  var nav=el('nav'),n=el('div','in');nav.appendChild(n);[['about','About me'],['projects','Projects'],['learning',"What I'm learning"],['certifications','Certifications'],['contact','Contact']].forEach(function(x){n.appendChild(link(null,x[1],'#'+x[0]))});app.appendChild(nav);
   var h=el('header'),w=el('div','in'),t=el('div','stack');h.appendChild(w);w.appendChild(t);app.appendChild(h);
   t.appendChild(field('h1',null,data,'name','Your name'));t.appendChild(field('div','tag',data,'role','What you do'));t.appendChild(field('p',null,data,'intro','Who you are'));
   var row=el('div','row');row.appendChild(link('btn primary','See my projects','#projects'));row.appendChild(link('btn','Contact me','#contact'));t.appendChild(row);
@@ -121,7 +135,8 @@ function render(){
   var about=section('about','About me',true),box=el('div','box');box.appendChild(field('p',null,data,'about','About you'));about.appendChild(box);
   items(section('projects','Projects'),'projects');
   items(section('learning',"What I'm learning",true),'learning');
-  section('contact','Get in touch').appendChild(field('p',null,data,'contact','How to reach you'));
+  items(section('certifications','Certifications'),'certifications');
+  section('contact','Get in touch',true).appendChild(field('p',null,data,'contact','How to reach you'));
   $('edit').textContent=editing?'Save changes':'Edit page';$('cancel').hidden=!editing}
 function page(){
   var json=JSON.stringify(data).replace(/</g,'\\u003c'), end='</scr'+'ipt>';
