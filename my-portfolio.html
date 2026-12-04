@@ -1,0 +1,145 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style>
+<title>My Portfolio</title>
+<style id="css">
+/* One scrolling page: split hero, then banded sections with hard-edged cards */
+:root{--bg:#121a1a;--band:#0b1111;--card:#1a2525;--fg:#e4eddc;--muted:#a3b3ac;--line:#cfe3c4;--shadow:#3c5a4c;--accent:#ff8a70;--on:#121a1a;
+--display:"Unbounded",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font:17px/1.7 var(--body)}
+.in{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav{border-bottom:3px solid var(--line)}
+nav .in{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:14px;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+nav a{color:var(--muted);text-decoration:none}
+a{color:var(--accent)}
+section .in,header .in{padding-block:72px}
+section.alt{background:var(--band)}
+header .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800}
+h2{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;margin-bottom:28px}
+h3{font-size:1.15rem}
+p{margin:0;max-width:60ch;white-space:pre-wrap;color:var(--muted)}
+.stack{display:grid;gap:18px;min-width:0;justify-items:start}
+.tag{font:500 14px var(--mono);background:var(--line);color:var(--on);padding:4px 10px}
+.box,.grid>article,.photo{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--shadow)}
+.box{padding:24px;display:grid;gap:12px}
+.photo{aspect-ratio:4/5;display:grid;place-items:center;font:500 14px var(--mono);color:var(--muted);max-width:340px;width:100%;justify-self:center}
+.photo img{width:100%;height:100%;object-fit:cover}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:24px}
+article{display:grid;gap:10px;align-content:start;min-width:0;padding:22px;overflow-wrap:anywhere}
+.meta{font:500 13px var(--mono);color:var(--accent)}
+.screen{aspect-ratio:16/9;display:grid;place-items:center;background:var(--band);border:1px solid var(--shadow);font:500 14px var(--mono);color:var(--muted);text-decoration:none}
+a.screen{color:var(--accent)}
+.btn,button{font:600 13px var(--mono);text-transform:uppercase;text-decoration:none;border:2px solid var(--line);background:var(--bg);color:var(--fg);padding:10px 16px;cursor:pointer;justify-self:start}
+.btn.primary,button.primary{background:var(--line);color:var(--on);box-shadow:4px 4px 0 var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-path]:empty::before{content:attr(data-hint);opacity:.6}
+.editing [data-path]{outline:1px dashed var(--accent);outline-offset:3px;min-height:1.4em;cursor:text}
+.editing+.bar{background:var(--band)}
+.bar{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;pointer-events:none;background:none!important}
+.bar>*{pointer-events:auto}
+.status:not(:empty){background:var(--card);border:1px solid var(--line);padding:6px 10px;font-size:14px}
+@media (max-width:700px){header .in{grid-template-columns:minmax(0,1fr)}section .in,header .in{padding-block:48px}}
+</style>
+<link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<div id="app"></div>
+<div class="bar"><span class="status" id="status" role="status"></span><button id="cancel" hidden>Cancel</button><button id="edit" class="primary" hidden>Edit page</button></div>
+<script type="application/json" id="data">
+{
+ "name": "Your Name",
+ "role": "What you do",
+ "intro": "[Placeholder] Who you are, in a few sentences.",
+ "photo": "",
+ "about": "[Placeholder] Your background, what you enjoy and what you're working toward.",
+ "projects": [
+  {
+   "title": "Project one",
+   "meta": "Tools used",
+   "text": "[Placeholder] The goal, what you did and how it turned out.",
+   "link": ""
+  },
+  {
+   "title": "Project two",
+   "meta": "Tools used",
+   "text": "[Placeholder] The goal, what you did and how it turned out.",
+   "link": ""
+  }
+ ],
+ "learning": [
+  {
+   "title": "Topic one",
+   "meta": "Course or subject",
+   "text": "[Placeholder] What you cover in this video.",
+   "link": ""
+  },
+  {
+   "title": "Topic two",
+   "meta": "Course or subject",
+   "text": "[Placeholder] What you cover in this video.",
+   "link": ""
+  }
+ ],
+ "contact": "[Placeholder] Email address\n[Placeholder] GitHub, LinkedIn or other profile"
+}
+</script>
+<script id="js">
+(function(){
+var $=function(id){return document.getElementById(id)};
+var saved=JSON.parse($('data').textContent), data=JSON.parse(JSON.stringify(saved)), editing=false, store=null;
+var blank={projects:{title:'',text:'',link:''},learning:{title:'',meta:'',text:''}};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function field(tag,cls,obj,key,hint){
+  var e=el(tag,cls,obj[key]);
+  if(editing){e.setAttribute('data-path',key);e.setAttribute('data-hint',hint);e.setAttribute('aria-label',hint);e.contentEditable='true';
+    e.addEventListener('input',function(){obj[key]=e.innerText.trim();if(!obj[key])e.textContent=''});
+    e.addEventListener('paste',function(ev){ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))});}
+  return e}
+function section(id,title,alt){var s=el('section',alt?'alt':'');s.id=id;var w=el('div','in');w.appendChild(el('h2',null,title));s.appendChild(w);$('app').appendChild(s);return w}
+function link(cls,text,href){var l=el('a',cls,text);l.href=href;if(href[0]!=='#'){l.target='_blank';l.rel='noopener'}return l}
+function items(box,key){
+  var grid=el('div','grid'),video=key==='learning';box.appendChild(grid);
+  data[key].forEach(function(item,i){
+    var a=el('article'),ok=/^https:\/\//.test(item.link);
+    if(video)a.appendChild(ok&&!editing?link('screen','\u25B6 Watch video',item.link):el('div','screen','Video coming soon'));
+    a.appendChild(field('div','meta',item,'meta',video?'Course or subject':'Tools used'));
+    a.appendChild(field('h3',null,item,'title','Title'));
+    a.appendChild(field('p',null,item,'text','Description'));
+    if(editing){a.appendChild(field('div','meta',item,'link',(video?'Video':'Project')+' link starting with https://'));
+      var r=el('button',null,'Remove');r.onclick=function(){data[key].splice(i,1);render()};a.appendChild(r)}
+    else if(ok&&!video)a.appendChild(link(null,'View project',item.link));
+    grid.appendChild(a)});
+  if(editing){var add=el('button',null,video?'Add video':'Add project');add.style.marginTop='24px';add.onclick=function(){data[key].push({title:'',meta:'',text:'',link:''});render()};box.appendChild(add)}}
+function render(){
+  var app=$('app');app.textContent='';app.classList.toggle('editing',editing);
+  var nav=el('nav'),n=el('div','in');nav.appendChild(n);[['about','About me'],['projects','Projects'],['learning',"What I'm learning"],['contact','Contact']].forEach(function(x){n.appendChild(link(null,x[1],'#'+x[0]))});app.appendChild(nav);
+  var h=el('header'),w=el('div','in'),t=el('div','stack');h.appendChild(w);w.appendChild(t);app.appendChild(h);
+  t.appendChild(field('h1',null,data,'name','Your name'));t.appendChild(field('div','tag',data,'role','What you do'));t.appendChild(field('p',null,data,'intro','Who you are'));
+  var row=el('div','row');row.appendChild(link('btn primary','See my projects','#projects'));row.appendChild(link('btn','Contact me','#contact'));t.appendChild(row);
+  var ph=el('div','photo');if(/^data:image\//.test(data.photo)){var im=el('img');im.src=data.photo;im.alt='Photo of '+data.name;ph.appendChild(im)}else ph.textContent='Your photo';w.appendChild(ph);
+  var about=section('about','About me',true),box=el('div','box');box.appendChild(field('p',null,data,'about','About you'));about.appendChild(box);
+  items(section('projects','Projects'),'projects');
+  items(section('learning',"What I'm learning",true),'learning');
+  section('contact','Get in touch').appendChild(field('p',null,data,'contact','How to reach you'));
+  $('edit').textContent=editing?'Save changes':'Edit page';$('cancel').hidden=!editing}
+function page(){
+  var json=JSON.stringify(data).replace(/</g,'\\u003c'), end='</scr'+'ipt>';
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
+  +'<title>My Portfolio</title><style id="css">'+$('css').textContent+'</style>'+$('fonts').outerHTML
+  +'<div id="app"></div><div class="bar"><span class="status" id="status" role="status"></span><button id="cancel" hidden>Cancel</button><button id="edit" class="primary" hidden>Edit page</button></div>'
+  +'<script type="application/json" id="data">'+json+end+'<script id="js">'+$('js').textContent+end+'</body></html>'}
+$('edit').onclick=async function(){
+  if(!editing){editing=true;$('status').textContent='Click any outlined text to change it, then save.';render();return}
+  if(JSON.stringify(data)===JSON.stringify(saved)){editing=false;$('status').textContent='';render();return}
+  $('edit').disabled=true;$('status').textContent='Saving…';
+  try{await store.publish(page());saved=JSON.parse(JSON.stringify(data));editing=false;$('status').textContent='Saved';render()}
+  catch(e){$('status').textContent='Could not save. Copy your new text somewhere safe, reload and try again.'}
+  $('edit').disabled=false};
+$('cancel').onclick=function(){data=JSON.parse(JSON.stringify(saved));editing=false;$('status').textContent='';render()};
+render();
+if(location.hash){var t0=$(location.hash.slice(1));if(t0)t0.scrollIntoView()}
+if(window.claude&&window.claude.use){Promise.all([claude.use('artifact'),claude.use('user')]).then(async function(r){
+  store=r[0];if(store&&r[1]&&await r[1].canEdit())$('edit').hidden=false})}
+})();
+</script>
