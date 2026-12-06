@@ -131,7 +131,7 @@ function render(){
   var h=el('header'),w=el('div','in'),t=el('div','stack');h.appendChild(w);w.appendChild(t);app.appendChild(h);
   t.appendChild(field('h1',null,data,'name','Your name'));t.appendChild(field('div','tag',data,'role','What you do'));t.appendChild(field('p',null,data,'intro','Who you are'));
   var row=el('div','row');row.appendChild(link('btn primary','See my projects','#projects'));row.appendChild(link('btn','Contact me','#contact'));t.appendChild(row);
-  var ph=el('div','photo');if(/^data:image\//.test(data.photo)){var im=el('img');im.src=data.photo;im.alt='Photo of '+data.name;ph.appendChild(im)}else ph.textContent='Your photo';w.appendChild(ph);
+  var ph=el('div','photo');if(/^(data:image\/|\.\/|https:\/\/)/.test(data.photo)){var im=el('img');im.src=data.photo;im.alt='Photo of '+data.name;ph.appendChild(im)}else ph.textContent='Your photo';w.appendChild(ph);
   var about=section('about','About me',true),box=el('div','box');box.appendChild(field('p',null,data,'about','About you'));about.appendChild(box);
   items(section('projects','Projects'),'projects');
   items(section('learning',"What I'm learning",true),'learning');
