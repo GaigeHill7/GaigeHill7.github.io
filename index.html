@@ -41,6 +41,15 @@ a.screen{color:var(--accent)}
 .bar{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;pointer-events:none;background:none!important}
 .bar>*{pointer-events:auto}
 .status:not(:empty){background:var(--card);border:1px solid var(--line);padding:6px 10px;font-size:14px}
+.gallery{display:grid;gap:12px;margin-top:12px;min-width:0}
+.gstage{position:relative;aspect-ratio:16/10;background:var(--band);border:2px solid var(--line);box-shadow:6px 6px 0 var(--shadow);overflow:hidden;touch-action:pan-y;display:grid;place-items:center;font:500 14px var(--mono);color:var(--muted)}
+.gstage img{width:100%;height:100%;object-fit:contain;display:block}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;font-size:20px;line-height:1;display:grid;place-items:center;opacity:.92}
+.arrow:disabled{opacity:.35;cursor:default}
+.arrow.prev{left:10px}.arrow.next{right:10px}
+.gbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.count{font:500 13px var(--mono);color:var(--muted)}
+.gcap{max-width:none;flex:1 1 200px}
 @media (max-width:700px){header .in{grid-template-columns:minmax(0,1fr)}section .in,header .in{padding-block:48px}}
 </style>
 <link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -52,6 +61,7 @@ a.screen{color:var(--accent)}
  "role": "Associate OT Specialist",
  "intro": "I am a passionate for improving processes and building secure and reliable systems. I enjoy solving technical challenges and continously expanding my knowledge.",
  "photo": "./IMG_0196.jpg",
+ "gallery": [],
  "about": "In my current role, I support enterprise IT and operational technology infrastructure, troubleshooting hardware and software issues, managing user access and identity, monitoring system health, and collaborting with operations and engineering teams to resolve technical problems with minimal disruption. My interest include cybersecurity as well as building scalable infrastructure.",
  "projects": [
   {
@@ -125,6 +135,50 @@ function items(box,key){
     else if(ok&&!video)a.appendChild(link(null,cert?'View certificate':'View project',item.link));
     grid.appendChild(a)});
   if(editing){var add=el('button',null,video?'Add video':cert?'Add certification':'Add project');add.style.marginTop='24px';add.onclick=function(){data[key].push({title:'',meta:'',text:'',link:''});render()};box.appendChild(add)}}
+var gi=0;
+function shrink(file){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=fail;r.onload=function(){var im=new Image();im.onerror=fail;im.onload=function(){
+  var m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+function gallery(box){
+  var g=data.gallery||(data.gallery=[]);
+  var wrap=el('div','gallery'),stage=el('div','gstage');wrap.appendChild(stage);
+  function go(d){gi=(gi+d+g.length)%g.length;render()}
+  if(g.length){
+    if(gi>=g.length)gi=g.length-1;
+    var cur=g[gi];
+    if(/^(data:image\/|\.\/|https:\/\/)/.test(cur.src)){var im=el('img');im.src=cur.src;im.alt=cur.caption||('Photo '+(gi+1)+' of '+g.length);stage.appendChild(im)}else stage.textContent='Photo unavailable';
+    if(g.length>1){
+      [['prev','\u2190','Previous photo',-1],['next','\u2192','Next photo',1]].forEach(function(x){
+        var b=el('button','arrow '+x[0],x[1]);b.type='button';b.setAttribute('aria-label',x[2]);b.onclick=function(){go(x[3])};stage.appendChild(b)});
+      stage.tabIndex=0;stage.setAttribute('aria-label','Photo gallery, use left and right arrow keys');
+      stage.addEventListener('keydown',function(e){if(editing)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+      var x0=null;
+      stage.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+      stage.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(dx<0?1:-1)});
+    }
+    var bar=el('div','gbar');
+    bar.appendChild(field('p','gcap',cur,'caption','Caption (optional)'));
+    bar.appendChild(el('span','count',(gi+1)+' / '+g.length));
+    wrap.appendChild(bar);
+  }else{
+    stage.appendChild(el('span',null,'[Placeholder] Photos will appear here'));
+    [['prev','\u2190','Previous photo'],['next','\u2192','Next photo']].forEach(function(x){
+      var b=el('button','arrow '+x[0],x[1]);b.type='button';b.disabled=true;b.setAttribute('aria-label',x[2]);stage.appendChild(b)});
+    wrap.appendChild(el('div','gbar')).appendChild(el('span','count','0 / 0'));
+  }
+  if(editing){
+    var row=el('div','row'),inp=el('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.hidden=true;
+    var add=el('button',null,'Add photos');add.type='button';add.onclick=function(){inp.click()};
+    inp.onchange=async function(){
+      var files=Array.prototype.slice.call(inp.files);if(!files.length)return;
+      $('status').textContent='Adding photos…';
+      for(var i=0;i<files.length;i++){try{g.push({src:await shrink(files[i]),caption:''});gi=g.length-1}catch(e){}}
+      $('status').textContent='Click any outlined text to change it, then save.';render()};
+    row.appendChild(add);row.appendChild(inp);
+    if(g.length){var rm=el('button',null,'Remove this photo');rm.type='button';rm.onclick=function(){g.splice(gi,1);if(gi>=g.length)gi=Math.max(0,g.length-1);render()};row.appendChild(rm)}
+    wrap.appendChild(row);
+  }
+  box.appendChild(wrap)}
 function render(){
   var app=$('app');app.textContent='';app.classList.toggle('editing',editing);
   var nav=el('nav'),n=el('div','in');nav.appendChild(n);[['about','About me'],['projects','Projects'],['learning',"What I'm learning"],['certifications','Certifications'],['contact','Contact']].forEach(function(x){n.appendChild(link(null,x[1],'#'+x[0]))});app.appendChild(nav);
@@ -132,7 +186,7 @@ function render(){
   t.appendChild(field('h1',null,data,'name','Your name'));t.appendChild(field('div','tag',data,'role','What you do'));t.appendChild(field('p',null,data,'intro','Who you are'));
   var row=el('div','row');row.appendChild(link('btn primary','See my projects','#projects'));row.appendChild(link('btn','Contact me','#contact'));t.appendChild(row);
   var ph=el('div','photo');if(/^(data:image\/|\.\/|https:\/\/)/.test(data.photo)){var im=el('img');im.src=data.photo;im.alt='Photo of '+data.name;ph.appendChild(im)}else ph.textContent='Your photo';w.appendChild(ph);
-  var about=section('about','About me',true),box=el('div','box');box.appendChild(field('p',null,data,'about','About you'));about.appendChild(box);
+  var about=section('about','About me',true),box=el('div','box');box.appendChild(field('p',null,data,'about','About you'));gallery(box);about.appendChild(box);
   items(section('projects','Projects'),'projects');
   items(section('learning',"What I'm learning",true),'learning');
   items(section('certifications','Certifications'),'certifications');
